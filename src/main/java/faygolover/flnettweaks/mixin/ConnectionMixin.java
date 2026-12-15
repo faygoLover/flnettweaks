@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Connection.class)
 public abstract class ConnectionMixin {
     @Shadow private Channel channel;
+    @Shadow private Component disconnectedReason;
     @Shadow private boolean disconnectionHandled;
     @Shadow @Final private PacketFlow receiving;
     @Shadow public abstract void disconnect(Component reason);
@@ -52,9 +53,16 @@ public abstract class ConnectionMixin {
         }
     }
 
-    @Inject(method = "disconnect", at = @At("HEAD"))
+    @Inject(method = "disconnect", at = @At("HEAD"), cancellable = true)
     private void fln$selfClose(Component reason, CallbackInfo ci) {
         if (fln$game() && channel != null && channel.isOpen()) ConnCause.set(ConnCause.Cause.LOCAL, reason.getString());
+        // Вызов disconnect() из Netty EventLoop (например, при TimeoutException) в ванили зовёт awaitUninterruptibly(),
+        // что кидает BlockingOperationException на TLS (SslHandler) и вешает закрытие на 120 с. Закрываем асинхронно.
+        if (channel != null && channel.isOpen() && channel.eventLoop().inEventLoop()) {
+            this.disconnectedReason = reason;
+            channel.close();
+            ci.cancel();
+        }
     }
 
     @Inject(method = "channelInactive", at = @At("HEAD"), remap = false)
