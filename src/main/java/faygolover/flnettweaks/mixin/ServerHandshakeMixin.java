@@ -23,6 +23,7 @@ public abstract class ServerHandshakeMixin {
         if (p.getIntention() != ConnectionProtocol.LOGIN) return;
         String raw = ((IntentionRaw) p).fln$raw();
         faygolover.flnettweaks.RecipeCache.advertised(connection.channel(), faygolover.flnettweaks.RecipeCache.parse(raw));
+        faygolover.flnettweaks.ChunkRepack.advertised(connection.channel(), faygolover.flnettweaks.ChunkRepack.parse(raw));
         NetPrefs prefs = NetPrefs.decode(raw);
         if (prefs != null) NetPrefs.applyServer(connection.channel(), prefs);
     }

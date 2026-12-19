@@ -22,7 +22,7 @@ public final class FlnConfig {
     public static final ForgeConfigSpec.BooleanValue JOIN_TIMELINE, JOIN_DETAILS_ON_SCREEN, JOIN_DETAILS_VIA_FANCYMENU, IGNORE_CHAT_VALIDATION, SKIP_BROKEN_CHUNK_SECTIONS;
     public static final ForgeConfigSpec.IntValue CLOSE_AFTER_KICK_S, STALL_WARN_S, RECONNECT_ATTEMPTS, LOG_STALL_S;
     public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN, CHUNK_CENTER_HYSTERESIS,
-            CHUNK_PACING, RECIPE_CACHE;
+            CHUNK_PACING, RECIPE_CACHE, CHUNK_REPACK;
     public static final ForgeConfigSpec.IntValue CHUNK_PACING_IN_FLIGHT, CHUNK_PACING_PER_TICK, CHUNK_KEEP_S;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TLS_CLIENT_HOSTS;
     public static final ForgeConfigSpec.ConfigValue<String> TLS_SNI;
@@ -77,6 +77,8 @@ public final class FlnConfig {
                 "0 — как в ванилле (забывать сразу).").defineInRange("chunkKeepSeconds", 60, 0, 600);
         RECIPE_CACHE = B.comment("Сервер и клиент: рецепты (~4 МБ при каждом входе) хранятся у игрока; если на сервере те же — вместо них",
                 "уходит короткая ссылка. Нужен flnettweaks у обеих сторон, иначе как в ванилле.").define("recipeCache", true);
+        CHUNK_REPACK = B.comment("Сервер и клиент: блоки в пакете чанка перед сжатием раскладываются по байту, у игрока собираются обратно",
+                "в те же байты. Сжатый чанк примерно на 20% меньше. Нужен flnettweaks у обеих сторон, иначе как в ванилле.").define("chunkRepack", true);
         B.pop();
         B.comment("Обрывы связи.").push("connection");
         CLOSE_AFTER_KICK_S = B.comment("Сервер: если сообщение об отключении не дошло до игрока за столько секунд, соединение закрывается",
@@ -132,6 +134,7 @@ public final class FlnConfig {
     public static int chunkPacingPerTick() { return get(CHUNK_PACING_PER_TICK, 24); }
     public static int chunkKeepSeconds() { return get(CHUNK_KEEP_S, 0); }
     public static boolean recipeCache() { return get(RECIPE_CACHE, false); }
+    public static boolean chunkRepack() { return get(CHUNK_REPACK, false); }
     public static int serverboundPayload() { return get(SERVERBOUND_PAYLOAD_KB, 8192) * 1024; }
     public static int clientboundPayload() { return get(CLIENTBOUND_PAYLOAD_KB, 32768) * 1024; }
     public static int loginPayload() { return get(LOGIN_PAYLOAD_KB, 32768) * 1024; }

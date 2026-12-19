@@ -51,6 +51,8 @@ public abstract class PacketDecoderMixin {
                     if (p instanceof net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket)
                         faygolover.flnettweaks.RecipeCache.clientStore(buf, start, buf.readerIndex());
                     else {
+                        Packet<?> chunk = faygolover.flnettweaks.ChunkRepack.clientResolve(p);
+                        if (chunk != null) return chunk;
                         Packet<?> cached = faygolover.flnettweaks.RecipeCache.clientResolve(fln$ctx, p);
                         if (cached != null) return cached;
                     }

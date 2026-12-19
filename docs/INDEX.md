@@ -1,29 +1,31 @@
 # faygoLover's Network Tweaks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 1.3.0-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 1.3.1-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 66 файлов, 5203 строк Java.
+Всего: 68 файлов, 5614 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.flnettweaks` | 16 | 2368 |
+| `faygolover.flnettweaks` | 18 | 2773 |
 | `faygolover.flnettweaks.client` | 10 | 1460 |
-| `faygolover.flnettweaks.mixin` | 27 | 1086 |
+| `faygolover.flnettweaks.mixin` | 27 | 1092 |
 | `faygolover.flnettweaks.mixin.client` | 13 | 289 |
 
 ## 2. Классы
 
 ### `faygolover.flnettweaks`
 - `ChunkFlow`, 302 — Сервер: поток чанков к игроку (миксин ChunkFlowMixin в ChunkMap).
+- `ChunkRepack`, 174 — Перепаковка блоков в пакете чанка (замер 19.12 на чанках S5: сжатый чанк −21%; Zstd и словарь не помогали — Pack Audit/2026-12-19-bandwidthoptimizer-razbor.md).
+- `ChunkRepackCodec`, 227 — Кодек перепаковки блоков чанка (формат — в ChunkRepack).
 - `ConnLog`, 243 — Журнал соединений — отдельный файл logs/flnettweaks-connections.log.
 - `DebugTools`, 79 — Только для проверки мода (-Dflnettweaks.debug=true): большие пакеты и медленный вход.
 - `FlnCommands`, 174 — /flnet stats [in|out] | big | who | limits | reset — сервер, права 2.
-- `FlnConfig`, 208 — Конфиг config/flnettweaks-common.toml.
-- `FlnTweaks`, 66 — *без описания*
+- `FlnConfig`, 211 — Конфиг config/flnettweaks-common.toml.
+- `FlnTweaks`, 67 — *без описания*
 - `IntentionRaw` (interface), 7 — ClientIntentionPacket на сервере: адрес целиком, как пришёл (с полями после \0) — там настройки игрока (NetPrefs).
 - `JoinLog`, 158 — Сервер: хронология входа игрока по этапам.
 - `MsgTypes`, 95 — Разбивка статистики внутри одного ключа: сообщения SimpleChannel по классу (первый байт данных — номер сообщения), атрибуты и их модификаторы, тип BlockEntity, звук.
@@ -52,7 +54,7 @@
 - `ChunkFlowMixin`, 64 — Сервер: темп отправки и удержание чанков — вся логика в ChunkFlow.
 - `ChunkMapAccess` (interface), 25 — Доступ к закрытым частям ChunkMap для faygolover.flnettweaks.ChunkFlow.
 - `ClientChannelInitMixin`, 26 — Подключение к серверу: тайм-аут тишины (ваниль 30 с) и TLS-обёртка (tls.client).
-- `ClientIntentionMixin`, 50 — Первый пакет подключения: игрок дописывает к адресу свои настройки соединения (адрес\0FML3\0flnet1:…), сервер запоминает адрес целиком.
+- `ClientIntentionMixin`, 52 — Первый пакет подключения: игрок дописывает к адресу свои настройки соединения (адрес\0FML3\0flnet1:…), сервер запоминает адрес целиком.
 - `ClientboundPayloadAccess` (interface), 13 — Данные пакета мода без копии (getData() копирует весь буфер) — для разбивки статистики по типу сообщения.
 - `ClientboundPayloadMixin`, 17 — Пакет мода от сервера игроку (ваниль 1 МБ) — и при создании на сервере, и при чтении у игрока.
 - `CompressionDecoderMixin`, 17 — Предел размера пакета после распаковки (ваниль 8 МБ).
@@ -66,12 +68,12 @@
 - `IndexedCodecMixin`, 26 — SimpleChannel: запоминаем, какой класс сообщения стоит за номером (первый байт данных) в каждом канале.
 - `LoginAnswerMixin`, 17 — Ответы игрока при входе (ваниль 1 МБ; проверка внутри лямбды конструктора).
 - `LoginQueryMixin`, 17 — Пакеты входа от сервера (Forge: список модов, реестры, конфиги; ваниль 1 МБ).
-- `PacketDecoderMixin`, 77 — Приём: понятная причина, если пакет не разобрался (какой мод, размер, какой лимит поднять), и счётчики.
-- `PacketEncoderMixin`, 45 — Отправка: предел пакета (ваниль 8 МБ) и счётчики.
+- `PacketDecoderMixin`, 79 — Приём: понятная причина, если пакет не разобрался (какой мод, размер, какой лимит поднять), и счётчики.
+- `PacketEncoderMixin`, 46 — Отправка: предел пакета (ваниль 8 МБ) и счётчики.
 - `PacketUtilsMixin`, 51 — Сколько пакет обрабатывался в основном потоке: долгие — в лог (кто тормозит вход/игру/сервер).
 - `ServerChannelInitMixin`, 27 — Сервер: тайм-аут тишины от игрока (ваниль 30 с, Forge: -Dforge.readTimeout), приём TLS и проверка связи на том же порту.
 - `ServerGameListenerMixin`, 88 — Keepalive: проверка раз в 15 с остаётся, но ждать ответ можно keepAliveSeconds; перед отключением — запись, почему.
-- `ServerHandshakeMixin`, 30 — Сервер: настройки соединения игрока (NetPrefs) — на его соединение, ещё до входа.
+- `ServerHandshakeMixin`, 31 — Сервер: настройки соединения игрока (NetPrefs) — на его соединение, ещё до входа.
 - `ServerLoginListenerMixin`, 71 — Вход на сервер: время на вход (ваниль 30 с) и хронология этапов.
 - `ServerboundPayloadAccess` (interface), 13 — Данные пакета мода от игрока без копии — для разбивки статистики по типу сообщения.
 - `ServerboundPayloadMixin`, 17 — Пакет мода от игрока серверу: ваниль 32 КБ — главная причина отключений сразу после входа.
@@ -91,7 +93,7 @@
 - `JoinMultiplayerScreenAccessor` (interface), 13 — Выбранный в списке сервер — для проверки связи.
 - `ServerNameResolverMixin`, 38 — Адрес сервера введён как IP (у нас HOME_EXTERNAL_IP) — имя хоста = этот же IP, без обратного DNS-запроса.
 
-Классов без описания: 1 из 66.
+Классов без описания: 1 из 68.
 
 ## 3. Подписки на события
 
@@ -132,7 +134,7 @@
 
 ## 7. Конфиги
 
-- common: `FlnConfig`, вызовов define 40
+- common: `FlnConfig`, вызовов define 41
 
 ## 8. Что берёт из RP Core и что ему даёт
 

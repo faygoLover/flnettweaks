@@ -40,7 +40,7 @@
 
 | Пакет | За что отвечает | С чего начать читать |
 |---|---|---|
-| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe`, `ChunkFlow` (темп и удержание чанков), `RecipeCache` (кеш рецептов) |
+| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe`, `ChunkFlow` (темп и удержание чанков), `RecipeCache` (кеш рецептов), `ChunkRepack` + `ChunkRepackCodec` (перепаковка блоков чанка) |
 | `client` | всё клиентское: вход, обрывы, окна, FancyMenu | `ClientEvents`, `ClientNet`, `JoinTracker`, `FancyMenuCompat`, `NetOptionsScreen` |
 | `mixin` | сетевой конвейер ванили и Forge на обеих сторонах | по имени цели (`CompressionDecoderMixin`, `ServerLoginListenerMixin`…) |
 | `mixin.client` | экраны входа и клиентские части | по имени цели |
@@ -68,7 +68,7 @@
 
 ## 7. Конфиги
 
-`config/flnettweaks-common.toml` — `FlnConfig`, 40 ключей в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
+`config/flnettweaks-common.toml` — `FlnConfig`, 41 ключ в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
 `connection`, `connectionLog`, `tls`, `player`, `probe`. Должен совпадать по лимитам у клиента и сервера: иначе
 одна сторона примет то, что другая отвергнет.
 
@@ -110,6 +110,14 @@
   пакета; клиент в `PacketDecoderMixin` подменяет ссылку пакетом из файла. Нет файла / не сошлось — клиент шлёт
   `flnettweaks:recipes`, сервер отправляет полный пакет с потока сервера. Хэш — по байтам целиком (с числовыми ID предметов), так
   что подмена только для точно того же содержимого. Идея из BandwidthOptimizer (`RecipeSyncTransport`), код свой.
+- **Перепаковка блоков чанка (1.3.1, `ChunkRepack`/`ChunkRepackCodec`, `tweaks.chunkRepack`; Netty).** Клиент сообщает `flcp1` в
+  адресе ClientIntentionPacket. Сервер в `PacketEncoderMixin` сериализует ClientboundLevelChunkWithLightPacket, разворачивает
+  индексы палитры блоков (4–8 бит в `long`) по байту на блок и шлёт `flnettweaks:chunk`; клиент в `PacketDecoderMixin` собирает
+  ровно ванильные байты и отдаёт игре обычный пакет. Сервер каждый пакет собирает обратно и сверяет; не сошлось, ошибка разбора
+  или тело > 1 000 000 байт (предел пакета мода у ванильного клиента 1 МиБ) — уходит ванильный пакет. Замер на 5 992 чанках S5:
+  сжатый трафик чанков −18,7%, 0,1 мс на чанк в каждую сторону (Zstd и словари не помогли — `Pack Audit/2026-12-19-bandwidthoptimizer-razbor.md`,
+  проверка кодека — scratchpad `rpt/RepackTest.java`). `/flnet stats` считает байты до сжатия: чанки там станут больше (≈+28%),
+  настоящую выгоду пишет в лог `ChunkRepack.report` раз в 10 мин по выборке каждого 64-го чанка.
 
 ## 10. Тесты
 

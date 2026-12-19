@@ -31,7 +31,8 @@ public abstract class PacketEncoderMixin {
         fln$start = out.writerIndex();
         NetStats.of(ctx.channel()).lastOut = faygolover.flnettweaks.Net.key(p);
         // кеш рецептов: ссылка вместо 4 МБ (RETURN при отмене не вызывается — счётчик здесь)
-        if (faygolover.flnettweaks.RecipeCache.serverEncode(ctx, p, out)) {
+        // перепаковка блоков чанка: тот же чанк, сжимается на ~20% лучше
+        if (faygolover.flnettweaks.RecipeCache.serverEncode(ctx, p, out) || faygolover.flnettweaks.ChunkRepack.serverEncode(ctx, p, out)) {
             NetStats.out(ctx.channel(), p, out.writerIndex() - fln$start);
             ci.cancel();
         }

@@ -56,6 +56,7 @@ public final class FlnTweaks {
         if (e.phase == TickEvent.Phase.END) {
             ConnLog.serverTick(e.getServer());
             ChunkFlow.tick(e.getServer());
+            ChunkRepack.report();
         }
     }
 

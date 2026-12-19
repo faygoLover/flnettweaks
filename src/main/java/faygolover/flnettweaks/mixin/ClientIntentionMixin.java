@@ -30,6 +30,8 @@ public abstract class ClientIntentionMixin implements IntentionRaw {
         String recipes = faygolover.flnettweaks.RecipeCache.clientAdvert(host, port);
         String s = host;
         if (!p.isDefault()) s += p.encode() + "\0";
+        String repack = faygolover.flnettweaks.ChunkRepack.clientAdvert();
+        if (repack != null && (s + repack).length() < 255) s += repack + "\0";
         if (recipes != null && (s + recipes).length() < 255) s += recipes + "\0";
         return s.length() <= 255 ? s : host;
     }
