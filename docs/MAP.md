@@ -68,7 +68,7 @@
 
 ## 7. Конфиги
 
-`config/flnettweaks-common.toml` — `FlnConfig`, 34 ключа в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
+`config/flnettweaks-common.toml` — `FlnConfig`, 35 ключей в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
 `connection`, `connectionLog`, `tls`, `player`, `probe`. Должен совпадать по лимитам у клиента и сервера: иначе
 одна сторона примет то, что другая отвергнет.
 
@@ -87,6 +87,11 @@
 - **Отладочные средства** (`DebugTools`, `client/NetAutotest`) включаются только системными свойствами — в
   обычной игре их нет.
 - Пауза сервера (`ServerStall`) не должна выглядеть как обрыв: прежде чем менять таймауты, учесть её.
+- **Центр чанков (1.2.4, `tweaks.chunkCenterHysteresis`, `mixin/ChunkCenterMixin`)** — единственная правка игровой логики
+  сервера (поток сервера, не Netty). В `ChunkMap.move` центр видимых чанков держится, пока игрок в пределах 1 чанка от него;
+  сдвинутый центр подменяется сразу во всех местах move/updatePlayerPos (отслеживание, билеты, `ClientboundSetChunkCacheCenterPacket`),
+  иначе разойдутся билеты DistanceManager. Не трогать вызовы вне `move`. Пока игрок смотрит через камеру (`getCamera() != player`,
+  SecurityCraft вставляет свой код в конец `move` и считает от настоящей позиции), центр как в ванилле.
 
 ## 10. Тесты
 

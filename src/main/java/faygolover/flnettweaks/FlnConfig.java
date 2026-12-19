@@ -21,7 +21,7 @@ public final class FlnConfig {
     public static final ForgeConfigSpec.IntValue BIG_PACKET_KB, SLOW_STEP_S, SLOW_PACKET_MS;
     public static final ForgeConfigSpec.BooleanValue JOIN_TIMELINE, JOIN_DETAILS_ON_SCREEN, JOIN_DETAILS_VIA_FANCYMENU, IGNORE_CHAT_VALIDATION, SKIP_BROKEN_CHUNK_SECTIONS;
     public static final ForgeConfigSpec.IntValue CLOSE_AFTER_KICK_S, STALL_WARN_S, RECONNECT_ATTEMPTS, LOG_STALL_S;
-    public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN;
+    public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN, CHUNK_CENTER_HYSTERESIS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TLS_CLIENT_HOSTS;
     public static final ForgeConfigSpec.ConfigValue<String> TLS_SNI;
     public static final ForgeConfigSpec.IntValue PLAYER_RATE_KBIT;
@@ -62,6 +62,9 @@ public final class FlnConfig {
         SKIP_BROKEN_CHUNK_SECTIONS = B.comment("Клиент: пропускать пустые/обрезанные секции чанка вместо вылета.").define("skipBrokenChunkSections", true);
         SMOOTH_JOIN = B.comment("Клиент: плавный вход — пока игра долго обрабатывает данные сервера (теги → запуск JEI), экран загрузки",
                 "продолжает рисоваться, и окно не «Не отвечает».").define("smoothJoin", true);
+        CHUNK_CENTER_HYSTERESIS = B.comment("Сервер: сдвигать центр видимых чанков игрока, только когда он отошёл от него больше чем на 1 чанк.",
+                "Шаги туда-обратно у границы чанка не перегружают ряды чанков заново (~16 % полных чанков). В сторону хода",
+                "видно до 1 чанка меньше, пока центр не догонит. false — как в ванилле.").define("chunkCenterHysteresis", true);
         B.pop();
         B.comment("Обрывы связи.").push("connection");
         CLOSE_AFTER_KICK_S = B.comment("Сервер: если сообщение об отключении не дошло до игрока за столько секунд, соединение закрывается",
@@ -111,6 +114,7 @@ public final class FlnConfig {
         try { return v.get(); } catch (RuntimeException e) { return def; }
     }
 
+    public static boolean chunkCenterHysteresis() { return get(CHUNK_CENTER_HYSTERESIS, false); }
     public static int serverboundPayload() { return get(SERVERBOUND_PAYLOAD_KB, 8192) * 1024; }
     public static int clientboundPayload() { return get(CLIENTBOUND_PAYLOAD_KB, 32768) * 1024; }
     public static int loginPayload() { return get(LOGIN_PAYLOAD_KB, 32768) * 1024; }

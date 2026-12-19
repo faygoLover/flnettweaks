@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "flnettweaks.refmap.json",
   "mixins": [
+    "ChunkCenterMixin",
     "ClientboundPayloadAccess",
     "ClientIntentionMixin",
     "CompressionEncoderAccess",

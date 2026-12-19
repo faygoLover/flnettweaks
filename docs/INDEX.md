@@ -1,18 +1,18 @@
 # faygoLover's Network Tweaks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 1.2.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 1.2.4-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 61 файлов, 4431 строк Java.
+Всего: 62 файлов, 4509 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.flnettweaks` | 14 | 1784 |
+| `faygolover.flnettweaks` | 14 | 1788 |
 | `faygolover.flnettweaks.client` | 10 | 1460 |
-| `faygolover.flnettweaks.mixin` | 24 | 898 |
+| `faygolover.flnettweaks.mixin` | 25 | 972 |
 | `faygolover.flnettweaks.mixin.client` | 13 | 289 |
 
 ## 2. Классы
@@ -21,7 +21,7 @@
 - `ConnLog`, 243 — Журнал соединений — отдельный файл logs/flnettweaks-connections.log.
 - `DebugTools`, 79 — Только для проверки мода (-Dflnettweaks.debug=true): большие пакеты и медленный вход.
 - `FlnCommands`, 174 — /flnet stats [in|out] | big | who | limits | reset — сервер, права 2.
-- `FlnConfig`, 187 — Конфиг config/flnettweaks-common.toml.
+- `FlnConfig`, 191 — Конфиг config/flnettweaks-common.toml.
 - `FlnTweaks`, 63 — *без описания*
 - `IntentionRaw` (interface), 7 — ClientIntentionPacket на сервере: адрес целиком, как пришёл (с полями после \0) — там настройки игрока (NetPrefs).
 - `JoinLog`, 158 — Сервер: хронология входа игрока по этапам.
@@ -46,6 +46,7 @@
 - `NetTest`, 223 — Проверка связи из окна настроек соединения: пинг (6 раз) и пробная загрузка с сервера (до 8 МБ или 7 с) — тем же путём, что и вход (TLS, если он включён для этого адреса).
 
 ### `faygolover.flnettweaks.mixin`
+- `ChunkCenterMixin`, 66 — Сервер: центр видимых чанков игрока сдвигается, только когда он отошёл от прежнего центра больше чем на 1 чанк.
 - `ClientChannelInitMixin`, 26 — Подключение к серверу: тайм-аут тишины (ваниль 30 с) и TLS-обёртка (tls.client).
 - `ClientIntentionMixin`, 47 — Первый пакет подключения: игрок дописывает к адресу свои настройки соединения (адрес\0FML3\0flnet1:…), сервер запоминает адрес целиком.
 - `ClientboundPayloadAccess` (interface), 13 — Данные пакета мода без копии (getData() копирует весь буфер) — для разбивки статистики по типу сообщения.
@@ -53,7 +54,7 @@
 - `CompressionDecoderMixin`, 17 — Предел размера пакета после распаковки (ваниль 8 МБ).
 - `CompressionEncoderAccess` (interface), 14 — Сильное сжатие у игрока: уровень Deflater этого соединения.
 - `CompressionEncoderMixin`, 18 — Forge пишет в лог полный дамп пакета больше 8 МБ — порог по нашему лимиту.
-- `ConnectionMixin`, 113 — Ошибки соединения: ваниль пишет их только в debug и показывает «Internal Exception: класс: текст».
+- `ConnectionMixin`, 121 — Ошибки соединения: ваниль пишет их только в debug и показывает «Internal Exception: класс: текст».
 - `FrameDecoderMixin`, 51 — Длина кадра до 5 байт (ваниль — 3 байта, т.
 - `FramePrependerMixin`, 32 — Отправка кадров больше 2 МБ (до frameKB).
 - `FriendlyByteBufMixin`, 17 — Предел NBT внутри пакета (ваниль 2 МБ).
@@ -86,7 +87,7 @@
 - `JoinMultiplayerScreenAccessor` (interface), 13 — Выбранный в списке сервер — для проверки связи.
 - `ServerNameResolverMixin`, 38 — Адрес сервера введён как IP (у нас HOME_EXTERNAL_IP) — имя хоста = этот же IP, без обратного DNS-запроса.
 
-Классов без описания: 1 из 61.
+Классов без описания: 1 из 62.
 
 ## 3. Подписки на события
 
@@ -126,7 +127,7 @@
 
 ## 7. Конфиги
 
-- common: `FlnConfig`, вызовов define 34
+- common: `FlnConfig`, вызовов define 35
 
 ## 8. Что берёт из RP Core и что ему даёт
 
@@ -136,7 +137,8 @@
 
 Проверки `isLoaded`: `fancymenu` (ClientEvents).
 
-Миксины (37):
+Миксины (38):
+- `ChunkCenterMixin` (mixins) → ChunkMap.class
 - `ClientboundPayloadAccess` (mixins) → ClientboundCustomPayloadPacket.class
 - `ClientIntentionMixin` (mixins) → ClientIntentionPacket.class
 - `CompressionEncoderAccess` (mixins) → CompressionEncoder.class
