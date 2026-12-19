@@ -26,10 +26,15 @@ public abstract class PacketEncoderMixin {
         return FlnConfig.packet();
     }
 
-    @Inject(method = ENCODE, at = @At("HEAD"), remap = false)
+    @Inject(method = ENCODE, at = @At("HEAD"), remap = false, cancellable = true)
     private void fln$head(ChannelHandlerContext ctx, Packet<?> p, ByteBuf out, CallbackInfo ci) {
         fln$start = out.writerIndex();
         NetStats.of(ctx.channel()).lastOut = faygolover.flnettweaks.Net.key(p);
+        // кеш рецептов: ссылка вместо 4 МБ (RETURN при отмене не вызывается — счётчик здесь)
+        if (faygolover.flnettweaks.RecipeCache.serverEncode(ctx, p, out)) {
+            NetStats.out(ctx.channel(), p, out.writerIndex() - fln$start);
+            ci.cancel();
+        }
     }
 
     @Inject(method = ENCODE, at = @At("RETURN"), remap = false)

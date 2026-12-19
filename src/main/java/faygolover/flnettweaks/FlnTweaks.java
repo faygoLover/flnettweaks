@@ -53,7 +53,10 @@ public final class FlnTweaks {
 
     private void onServerTick(TickEvent.ServerTickEvent e) {
         ServerStall.onTick(e);
-        if (e.phase == TickEvent.Phase.END) ConnLog.serverTick(e.getServer());
+        if (e.phase == TickEvent.Phase.END) {
+            ConnLog.serverTick(e.getServer());
+            ChunkFlow.tick(e.getServer());
+        }
     }
 
     private void onServerStarting(ServerAboutToStartEvent e) {

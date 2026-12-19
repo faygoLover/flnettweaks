@@ -6,6 +6,8 @@
   "refmap": "flnettweaks.refmap.json",
   "mixins": [
     "ChunkCenterMixin",
+    "ChunkFlowMixin",
+    "ChunkMapAccess",
     "ClientboundPayloadAccess",
     "ClientIntentionMixin",
     "CompressionEncoderAccess",

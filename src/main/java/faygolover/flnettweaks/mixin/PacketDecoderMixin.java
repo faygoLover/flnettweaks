@@ -31,11 +31,13 @@ public abstract class PacketDecoderMixin {
     @Shadow @Final private PacketFlow flow;
     @Unique private int fln$size;
     @Unique private ConnectionProtocol fln$proto;
+    @Unique private ChannelHandlerContext fln$ctx;
 
     @Inject(method = "decode", at = @At("HEAD"), remap = false)
     private void fln$head(ChannelHandlerContext ctx, ByteBuf in, List<Object> out, CallbackInfo ci) {
         fln$size = in.readableBytes();
         fln$proto = ctx.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get();
+        fln$ctx = ctx;
     }
 
     @Redirect(method = "decode", remap = false, at = @At(value = "INVOKE", remap = true,
@@ -43,7 +45,20 @@ public abstract class PacketDecoderMixin {
     private Packet<?> fln$create(ConnectionProtocol proto, PacketFlow flow, int id, FriendlyByteBuf buf) {
         int start = buf.readerIndex();
         try {
-            return proto.createPacket(flow, id, buf);
+            Packet<?> p = proto.createPacket(flow, id, buf);
+            if (proto == ConnectionProtocol.PLAY && p != null) {
+                if (this.flow == PacketFlow.CLIENTBOUND) {
+                    if (p instanceof net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket)
+                        faygolover.flnettweaks.RecipeCache.clientStore(buf, start, buf.readerIndex());
+                    else {
+                        Packet<?> cached = faygolover.flnettweaks.RecipeCache.clientResolve(fln$ctx, p);
+                        if (cached != null) return cached;
+                    }
+                } else if (faygolover.flnettweaks.RecipeCache.isRequest(p)) {
+                    faygolover.flnettweaks.RecipeCache.serverMiss(fln$ctx.channel());
+                }
+            }
+            return p;
         } catch (RuntimeException e) {
             throw Net.decodeFailure(e, proto, flow, id, buf, start, fln$size);
         }

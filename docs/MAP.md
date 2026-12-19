@@ -40,7 +40,7 @@
 
 | Пакет | За что отвечает | С чего начать читать |
 |---|---|---|
-| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe` |
+| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe`, `ChunkFlow` (темп и удержание чанков), `RecipeCache` (кеш рецептов) |
 | `client` | всё клиентское: вход, обрывы, окна, FancyMenu | `ClientEvents`, `ClientNet`, `JoinTracker`, `FancyMenuCompat`, `NetOptionsScreen` |
 | `mixin` | сетевой конвейер ванили и Forge на обеих сторонах | по имени цели (`CompressionDecoderMixin`, `ServerLoginListenerMixin`…) |
 | `mixin.client` | экраны входа и клиентские части | по имени цели |
@@ -68,7 +68,7 @@
 
 ## 7. Конфиги
 
-`config/flnettweaks-common.toml` — `FlnConfig`, 35 ключей в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
+`config/flnettweaks-common.toml` — `FlnConfig`, 40 ключей в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
 `connection`, `connectionLog`, `tls`, `player`, `probe`. Должен совпадать по лимитам у клиента и сервера: иначе
 одна сторона примет то, что другая отвергнет.
 
@@ -87,11 +87,29 @@
 - **Отладочные средства** (`DebugTools`, `client/NetAutotest`) включаются только системными свойствами — в
   обычной игре их нет.
 - Пауза сервера (`ServerStall`) не должна выглядеть как обрыв: прежде чем менять таймауты, учесть её.
-- **Центр чанков (1.2.4, `tweaks.chunkCenterHysteresis`, `mixin/ChunkCenterMixin`)** — единственная правка игровой логики
+- **Центр чанков (1.2.4, `tweaks.chunkCenterHysteresis`, `mixin/ChunkCenterMixin`)** — правка игровой логики
   сервера (поток сервера, не Netty). В `ChunkMap.move` центр видимых чанков держится, пока игрок в пределах 1 чанка от него;
   сдвинутый центр подменяется сразу во всех местах move/updatePlayerPos (отслеживание, билеты, `ClientboundSetChunkCacheCenterPacket`),
   иначе разойдутся билеты DistanceManager. Не трогать вызовы вне `move`. Пока игрок смотрит через камеру (`getCamera() != player`,
   SecurityCraft вставляет свой код в конец `move` и считает от настоящей позиции), центр как в ванилле.
+- **Поток чанков (1.3.0, `ChunkFlow` + `mixin/ChunkFlowMixin`, `ChunkMapAccess`; поток сервера).** Ключи `tweaks.chunkPacing`,
+  `chunkPacingInFlight`, `chunkPacingPerTick`, `chunkKeepSeconds`.
+  - Темп: `playerLoadedChunk` (чанк + сущности + Forge ChunkWatchEvent) откладывается в очередь игрока и выполняется в конце тика,
+    ближние первыми, пока в пути меньше N чанков (счётчик через `PacketSendListener`). Пакет строится в момент отправки.
+    Игрок с чанком в очереди убран из `getPlayers` этого чанка (ему не шлются изменения чанка, которого у него нет), забывание
+    чанка из очереди — без пакета и без UnWatch. Идея как у `PlayerChunkSender` в 1.20.2.
+  - Удержание: забывание чанка в пределах дальность+2 откладывается до `chunkKeepSeconds`; игрок добавлен в `getPlayers` этого
+    чанка (изменения и свет приходят), повторный вход в вид — без отправки. Клиент сам хранит чанки в пределах дальность+3
+    (`ClientChunkCache.calculateStorageRange`) — запас 1 чанк обязателен. Сброс: уход из ChunkMap (`updatePlayerStatus(false)`:
+    выход, смерть, смена мира — ваниль сама забывает видимые, мы — удержанные с UnWatch), смена дальности, взгляд через камеру.
+  - SecurityCraft вставляет HEAD в `updateChunkTracking` (не забывать чанки под рамкой камеры) с приоритетом 1100 — срабатывает
+    раньше нашего. All The Leaks — TAIL в `playerLoadedChunk`, при отложенной отправке выполняется вместе с ней.
+- **Кеш рецептов (1.3.0, `RecipeCache`, `tweaks.recipeCache`; Netty).** Клиент хранит тело последнего пакета рецептов сервера в
+  `flnettweaks/recipes/<адрес>_<порт>.bin` и сообщает хэш в адресе ClientIntentionPacket (`flrc1:<16 hex>`, рядом с NetPrefs,
+  предел строки 255). Сервер в `PacketEncoderMixin` сериализует тело, совпал хэш — пишет `flnettweaks:recipes` (хэш, длина) вместо
+  пакета; клиент в `PacketDecoderMixin` подменяет ссылку пакетом из файла. Нет файла / не сошлось — клиент шлёт
+  `flnettweaks:recipes`, сервер отправляет полный пакет с потока сервера. Хэш — по байтам целиком (с числовыми ID предметов), так
+  что подмена только для точно того же содержимого. Идея из BandwidthOptimizer (`RecipeSyncTransport`), код свой.
 
 ## 10. Тесты
 

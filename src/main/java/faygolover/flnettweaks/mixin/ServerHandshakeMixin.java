@@ -21,7 +21,9 @@ public abstract class ServerHandshakeMixin {
     @Inject(method = "handleIntention", at = @At("HEAD"))
     private void fln$prefs(ClientIntentionPacket p, CallbackInfo ci) {
         if (p.getIntention() != ConnectionProtocol.LOGIN) return;
-        NetPrefs prefs = NetPrefs.decode(((IntentionRaw) p).fln$raw());
+        String raw = ((IntentionRaw) p).fln$raw();
+        faygolover.flnettweaks.RecipeCache.advertised(connection.channel(), faygolover.flnettweaks.RecipeCache.parse(raw));
+        NetPrefs prefs = NetPrefs.decode(raw);
         if (prefs != null) NetPrefs.applyServer(connection.channel(), prefs);
     }
 }

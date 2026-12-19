@@ -20,14 +20,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ClientIntentionPacket.class)
 public abstract class ClientIntentionMixin implements IntentionRaw {
     @Shadow @Final private ConnectionProtocol intention;
+    @Shadow @Final private int port;
     @Unique private String fln$raw;
 
     @ModifyArg(method = "write", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/FriendlyByteBuf;writeUtf(Ljava/lang/String;)Lnet/minecraft/network/FriendlyByteBuf;"))
     private String fln$prefs(String host) {
         if (intention != ConnectionProtocol.LOGIN) return host;
         NetPrefs p = NetPrefs.mine();
-        if (p.isDefault()) return host;
-        String s = host + p.encode() + "\0";
+        String recipes = faygolover.flnettweaks.RecipeCache.clientAdvert(host, port);
+        String s = host;
+        if (!p.isDefault()) s += p.encode() + "\0";
+        if (recipes != null && (s + recipes).length() < 255) s += recipes + "\0";
         return s.length() <= 255 ? s : host;
     }
 

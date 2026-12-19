@@ -21,7 +21,9 @@ public final class FlnConfig {
     public static final ForgeConfigSpec.IntValue BIG_PACKET_KB, SLOW_STEP_S, SLOW_PACKET_MS;
     public static final ForgeConfigSpec.BooleanValue JOIN_TIMELINE, JOIN_DETAILS_ON_SCREEN, JOIN_DETAILS_VIA_FANCYMENU, IGNORE_CHAT_VALIDATION, SKIP_BROKEN_CHUNK_SECTIONS;
     public static final ForgeConfigSpec.IntValue CLOSE_AFTER_KICK_S, STALL_WARN_S, RECONNECT_ATTEMPTS, LOG_STALL_S;
-    public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN, CHUNK_CENTER_HYSTERESIS;
+    public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN, CHUNK_CENTER_HYSTERESIS,
+            CHUNK_PACING, RECIPE_CACHE;
+    public static final ForgeConfigSpec.IntValue CHUNK_PACING_IN_FLIGHT, CHUNK_PACING_PER_TICK, CHUNK_KEEP_S;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TLS_CLIENT_HOSTS;
     public static final ForgeConfigSpec.ConfigValue<String> TLS_SNI;
     public static final ForgeConfigSpec.IntValue PLAYER_RATE_KBIT;
@@ -65,6 +67,16 @@ public final class FlnConfig {
         CHUNK_CENTER_HYSTERESIS = B.comment("Сервер: сдвигать центр видимых чанков игрока, только когда он отошёл от него больше чем на 1 чанк.",
                 "Шаги туда-обратно у границы чанка не перегружают ряды чанков заново (~16 % полных чанков). В сторону хода",
                 "видно до 1 чанка меньше, пока центр не догонит. false — как в ванилле.").define("chunkCenterHysteresis", true);
+        CHUNK_PACING = B.comment("Сервер: чанки игроку — сначала ближние и не быстрее, чем уходят по его каналу (как в 1.20.2+).",
+                "При входе и телепорте сотни чанков не забивают очередь: движение и чат не ждут за ними. false — как в ванилле.").define("chunkPacing", true);
+        CHUNK_PACING_IN_FLIGHT = B.comment("Сервер: сколько чанков одному игроку может быть в пути (отправлено, но ещё не ушло в сеть).")
+                .defineInRange("chunkPacingInFlight", 8, 1, 256);
+        CHUNK_PACING_PER_TICK = B.comment("Сервер: не больше стольких чанков одному игроку за тик.").defineInRange("chunkPacingPerTick", 24, 1, 1024);
+        CHUNK_KEEP_S = B.comment("Сервер: чанк, вышедший из вида, ещё столько секунд остаётся у игрока (сервер шлёт ему изменения в нём).",
+                "Вернулся раньше — чанк не отправляется заново. Только в пределах дальности прорисовки +2 (клиент сам держит +3).",
+                "0 — как в ванилле (забывать сразу).").defineInRange("chunkKeepSeconds", 60, 0, 600);
+        RECIPE_CACHE = B.comment("Сервер и клиент: рецепты (~4 МБ при каждом входе) хранятся у игрока; если на сервере те же — вместо них",
+                "уходит короткая ссылка. Нужен flnettweaks у обеих сторон, иначе как в ванилле.").define("recipeCache", true);
         B.pop();
         B.comment("Обрывы связи.").push("connection");
         CLOSE_AFTER_KICK_S = B.comment("Сервер: если сообщение об отключении не дошло до игрока за столько секунд, соединение закрывается",
@@ -115,6 +127,11 @@ public final class FlnConfig {
     }
 
     public static boolean chunkCenterHysteresis() { return get(CHUNK_CENTER_HYSTERESIS, false); }
+    public static boolean chunkPacing() { return get(CHUNK_PACING, false); }
+    public static int chunkPacingInFlight() { return get(CHUNK_PACING_IN_FLIGHT, 8); }
+    public static int chunkPacingPerTick() { return get(CHUNK_PACING_PER_TICK, 24); }
+    public static int chunkKeepSeconds() { return get(CHUNK_KEEP_S, 0); }
+    public static boolean recipeCache() { return get(RECIPE_CACHE, false); }
     public static int serverboundPayload() { return get(SERVERBOUND_PAYLOAD_KB, 8192) * 1024; }
     public static int clientboundPayload() { return get(CLIENTBOUND_PAYLOAD_KB, 32768) * 1024; }
     public static int loginPayload() { return get(LOGIN_PAYLOAD_KB, 32768) * 1024; }
