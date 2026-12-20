@@ -20,9 +20,9 @@ public final class FlnConfig {
     public static final ForgeConfigSpec.IntValue LOGIN_TIMEOUT_S, READ_TIMEOUT_S, KEEPALIVE_TIMEOUT_S, CLIENT_WAIT_S;
     public static final ForgeConfigSpec.IntValue BIG_PACKET_KB, SLOW_STEP_S, SLOW_PACKET_MS;
     public static final ForgeConfigSpec.BooleanValue JOIN_TIMELINE, JOIN_DETAILS_ON_SCREEN, JOIN_DETAILS_VIA_FANCYMENU, IGNORE_CHAT_VALIDATION, SKIP_BROKEN_CHUNK_SECTIONS;
-    public static final ForgeConfigSpec.IntValue CLOSE_AFTER_KICK_S, STALL_WARN_S, RECONNECT_ATTEMPTS, LOG_STALL_S;
+    public static final ForgeConfigSpec.IntValue CLOSE_AFTER_KICK_S, STALL_WARN_S, RECONNECT_ATTEMPTS, LOG_STALL_S, QUEUE_LIMIT_MB;
     public static final ForgeConfigSpec.BooleanValue AUTO_RECONNECT, CONN_LOG, CONN_LOG_DETAILS, TLS_SERVER, TLS_CLIENT, SMOOTH_JOIN, CHUNK_CENTER_HYSTERESIS,
-            CHUNK_PACING, RECIPE_CACHE, CHUNK_REPACK;
+            CHUNK_PACING, RECIPE_CACHE, CHUNK_REPACK, SKIP_REPEATS;
     public static final ForgeConfigSpec.IntValue CHUNK_PACING_IN_FLIGHT, CHUNK_PACING_PER_TICK, CHUNK_KEEP_S;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TLS_CLIENT_HOSTS;
     public static final ForgeConfigSpec.ConfigValue<String> TLS_SNI;
@@ -79,10 +79,13 @@ public final class FlnConfig {
                 "уходит короткая ссылка. Нужен flnettweaks у обеих сторон, иначе как в ванилле.").define("recipeCache", true);
         CHUNK_REPACK = B.comment("Сервер и клиент: блоки в пакете чанка перед сжатием раскладываются по байту, у игрока собираются обратно",
                 "в те же байты. Сжатый чанк примерно на 20% меньше. Нужен flnettweaks у обеих сторон, иначе как в ванилле.").define("chunkRepack", true);
+        SKIP_REPEATS = B.comment("Сервер: не слать игроку дерево команд и шапку/подвал Tab, если они те же, что он уже получил.").define("skipRepeats", true);
         B.pop();
         B.comment("Обрывы связи.").push("connection");
         CLOSE_AFTER_KICK_S = B.comment("Сервер: если сообщение об отключении не дошло до игрока за столько секунд, соединение закрывается",
                 "(иначе игрок висит в мире до readSeconds, а его повторный вход ждёт). 0 — как в ванили.").defineInRange("closeAfterKickSeconds", 5, 0, 120);
+        QUEUE_LIMIT_MB = B.comment("Сервер: если у игрока скопилось столько МБ неотправленных данных (перестал принимать, а сервер копит память),",
+                "он отключается с причиной в журнале. 0 — не следить.").defineInRange("queueLimitMb", 128, 0, 4096);
         STALL_WARN_S = B.comment("Клиент: от сервера ничего не приходит столько секунд — надпись «Сервер не отвечает» поверх игры. 0 — не показывать.")
                 .defineInRange("stallWarnSeconds", 3, 0, 60);
         AUTO_RECONNECT = B.comment("Клиент: при обрыве связи (не кик и не бан) переподключаться самому: через 3 с, 10 с, дальше каждые 30 с.").define("autoReconnect", true);
@@ -135,6 +138,8 @@ public final class FlnConfig {
     public static int chunkKeepSeconds() { return get(CHUNK_KEEP_S, 0); }
     public static boolean recipeCache() { return get(RECIPE_CACHE, false); }
     public static boolean chunkRepack() { return get(CHUNK_REPACK, false); }
+    public static boolean skipRepeats() { return get(SKIP_REPEATS, false); }
+    public static long queueLimitBytes() { return get(QUEUE_LIMIT_MB, 0) * 1024L * 1024L; }
     public static int serverboundPayload() { return get(SERVERBOUND_PAYLOAD_KB, 8192) * 1024; }
     public static int clientboundPayload() { return get(CLIENTBOUND_PAYLOAD_KB, 32768) * 1024; }
     public static int loginPayload() { return get(LOGIN_PAYLOAD_KB, 32768) * 1024; }

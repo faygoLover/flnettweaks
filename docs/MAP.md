@@ -40,7 +40,7 @@
 
 | Пакет | За что отвечает | С чего начать читать |
 |---|---|---|
-| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe`, `ChunkFlow` (темп и удержание чанков), `RecipeCache` (кеш рецептов), `ChunkRepack` + `ChunkRepackCodec` (перепаковка блоков чанка) |
+| `flnettweaks` | вход, конфиг, лимиты, статистика, журнал, команды | `FlnTweaks`, `FlnConfig`, `Net` (общие помощники и причины), `NetStats`, `ConnLog`, `JoinLog`, `FlnCommands`, `Tls`, `NetPrefs`, `Probe`, `ChunkFlow` (темп и удержание чанков), `RecipeCache` (кеш рецептов), `ChunkRepack` + `ChunkRepackCodec` (перепаковка блоков чанка), `SendDedup` (повторы команд и Tab), `QueueGuard` (предел очереди) |
 | `client` | всё клиентское: вход, обрывы, окна, FancyMenu | `ClientEvents`, `ClientNet`, `JoinTracker`, `FancyMenuCompat`, `NetOptionsScreen` |
 | `mixin` | сетевой конвейер ванили и Forge на обеих сторонах | по имени цели (`CompressionDecoderMixin`, `ServerLoginListenerMixin`…) |
 | `mixin.client` | экраны входа и клиентские части | по имени цели |
@@ -68,7 +68,7 @@
 
 ## 7. Конфиги
 
-`config/flnettweaks-common.toml` — `FlnConfig`, 41 ключ в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
+`config/flnettweaks-common.toml` — `FlnConfig`, 43 ключа в разделах `limits`, `timeouts`, `diagnostics`, `tweaks`,
 `connection`, `connectionLog`, `tls`, `player`, `probe`. Должен совпадать по лимитам у клиента и сервера: иначе
 одна сторона примет то, что другая отвергнет.
 
@@ -116,8 +116,14 @@
   ровно ванильные байты и отдаёт игре обычный пакет. Сервер каждый пакет собирает обратно и сверяет; не сошлось, ошибка разбора
   или тело > 1 000 000 байт (предел пакета мода у ванильного клиента 1 МиБ) — уходит ванильный пакет. Замер на 5 992 чанках S5:
   сжатый трафик чанков −18,7%, 0,1 мс на чанк в каждую сторону (Zstd и словари не помогли — `Pack Audit/2026-12-19-bandwidthoptimizer-razbor.md`,
-  проверка кодека — scratchpad `rpt/RepackTest.java`). `/flnet stats` считает байты до сжатия: чанки там станут больше (≈+28%),
+  проверка кодека — разовый тест в scratchpad, в репозиторий не входит). `/flnet stats` считает байты до сжатия: чанки там станут больше (≈+28%),
   настоящую выгоду пишет в лог `ChunkRepack.report` раз в 10 мин по выборке каждого 64-го чанка.
+- **Повторы и очередь (1.3.2, только сервер).** `SendDedup` (`tweaks.skipRepeats`, `ServerGameListenerMixin.send` HEAD, основной
+  поток): ClientboundCommandsPacket не уходит, если SHA-256 его байт тот же, что прошлый на этом соединении; ClientboundTabListPacket —
+  если шапка и подвал равны прошлым (сброс при ClientboundRespawnPacket). Пакеты с PacketSendListener идут всегда. `QueueGuard`
+  (`connection.queueLimitMb`, 128): раз в секунду, очередь отправки игрока (`ConnLog.queued`) выше предела — disconnect с причиной,
+  закрытие добивает `closeAfterKickSeconds`. Идеи из BandwidthOptimizer (`ClientboundCommandTreeDeduplicator`, `ClientboundTabListDeduplicator`,
+  `OutboundQueueCapacityGuard`), написано заново.
 
 ## 10. Тесты
 

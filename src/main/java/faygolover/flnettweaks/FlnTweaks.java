@@ -57,6 +57,7 @@ public final class FlnTweaks {
             ConnLog.serverTick(e.getServer());
             ChunkFlow.tick(e.getServer());
             ChunkRepack.report();
+            QueueGuard.tick(e.getServer());
         }
     }
 

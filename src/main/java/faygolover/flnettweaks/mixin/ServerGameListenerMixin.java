@@ -80,6 +80,14 @@ public abstract class ServerGameListenerMixin {
         }, sec, TimeUnit.SECONDS);
     }
 
+    @Unique private final faygolover.flnettweaks.SendDedup fln$dedup = new faygolover.flnettweaks.SendDedup();
+
+    /** Повторы дерева команд и Tab не уходят (SendDedup). С обратным вызовом пакет шлём всегда: кто-то ждёт отправки. */
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", at = @At("HEAD"), cancellable = true)
+    private void fln$skipRepeat(net.minecraft.network.protocol.Packet<?> p, @org.jetbrains.annotations.Nullable net.minecraft.network.PacketSendListener l, CallbackInfo ci) {
+        if (l == null && fln$dedup.drop(p)) ci.cancel();
+    }
+
     @Inject(method = "onDisconnect", at = @At("HEAD"))
     private void fln$logout(Component reason, CallbackInfo ci) {
         ConnLog.serverLogout(connection, reason);
