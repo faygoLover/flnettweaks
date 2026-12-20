@@ -5,3 +5,7 @@ out/
 *.log
 .idea/
 libs/
+bin/
+.classpath
+.project
+.settings/

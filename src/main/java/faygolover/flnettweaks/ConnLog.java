@@ -99,7 +99,10 @@ public final class ConnLog {
     public static long queued(Channel ch) {
         try {
             ChannelOutboundBuffer b = ch.unsafe().outboundBuffer();
-            return b == null ? 0 : b.totalPendingWriteBytes();
+            long n = b == null ? 0 : b.totalPendingWriteBytes();
+            // ограничение скорости игрока (NetPrefs): шейпер держит пакеты в своей очереди, мимо outboundBuffer
+            if (ch.pipeline().get("fln_shape") instanceof io.netty.handler.traffic.ChannelTrafficShapingHandler s) n += s.queueSize();
+            return n;
         } catch (RuntimeException e) {
             return 0;
         }

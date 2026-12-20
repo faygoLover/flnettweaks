@@ -122,7 +122,7 @@
   поток): ClientboundCommandsPacket не уходит, если SHA-256 его байт тот же, что прошлый на этом соединении; ClientboundTabListPacket —
   если шапка и подвал равны прошлым (сброс при ClientboundRespawnPacket). Пакеты с PacketSendListener идут всегда. `QueueGuard`
   (`connection.queueLimitMb`, 128): раз в секунду, очередь отправки игрока (`ConnLog.queued`) выше предела — disconnect с причиной,
-  закрытие добивает `closeAfterKickSeconds`. Идеи из BandwidthOptimizer (`ClientboundCommandTreeDeduplicator`, `ClientboundTabListDeduplicator`,
+  закрытие добивает `closeAfterKickSeconds`. С 1.3.3 в очередь входит и очередь шейпера `fln_shape` (ограничение скорости игрока держит пакеты у себя, мимо `ChannelOutboundBuffer`). Идеи из BandwidthOptimizer (`ClientboundCommandTreeDeduplicator`, `ClientboundTabListDeduplicator`,
   `OutboundQueueCapacityGuard`), написано заново.
 
 ## 10. Тесты
@@ -135,6 +135,7 @@
 | Файл | Состояние |
 |---|---|
 | `MAP.md`, `INDEX.md` | действуют |
+| `TODO.md` | действует: список дел по сети (дамп входа, MSS, неразобранное 06.12) |
 | `s5_disconnected_reconnect_element.txt` | действует: элемент экрана отключения для меню-терминала (переподключение) |
 
 Описание для игроков и админов — `README.md` в корне мода.
