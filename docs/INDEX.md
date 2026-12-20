@@ -1,16 +1,16 @@
 # faygoLover's Network Tweaks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 1.3.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 1.3.3-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 70 файлов, 5731 строк Java.
+Всего: 70 файлов, 5734 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.flnettweaks` | 20 | 2882 |
+| `faygolover.flnettweaks` | 20 | 2885 |
 | `faygolover.flnettweaks.client` | 10 | 1460 |
 | `faygolover.flnettweaks.mixin` | 27 | 1100 |
 | `faygolover.flnettweaks.mixin.client` | 13 | 289 |
@@ -21,7 +21,7 @@
 - `ChunkFlow`, 302 — Сервер: поток чанков к игроку (миксин ChunkFlowMixin в ChunkMap).
 - `ChunkRepack`, 174 — Перепаковка блоков в пакете чанка (замер 19.12 на чанках S5: сжатый чанк −21%; Zstd и словарь не помогали — Pack Audit/2026-12-19-bandwidthoptimizer-razbor.md).
 - `ChunkRepackCodec`, 227 — Кодек перепаковки блоков чанка (формат — в ChunkRepack).
-- `ConnLog`, 243 — Журнал соединений — отдельный файл logs/flnettweaks-connections.log.
+- `ConnLog`, 246 — Журнал соединений — отдельный файл logs/flnettweaks-connections.log.
 - `DebugTools`, 79 — Только для проверки мода (-Dflnettweaks.debug=true): большие пакеты и медленный вход.
 - `FlnCommands`, 174 — /flnet stats [in|out] | big | who | limits | reset — сервер, права 2.
 - `FlnConfig`, 216 — Конфиг config/flnettweaks-common.toml.
